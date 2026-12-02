@@ -54,6 +54,25 @@ npm test             # 三套测试：演示模式 26 项 + 宿主插件 28 项 
 
 宿主插件测试用 mock cordis root 验证：事件→状态文件、终态 TTL、审批/提问气泡的
 token 防伪、错误 token 拒绝、超时转官方卡片、前台不拦截、signal 中止、dispose。
+CI（`.github/workflows/test.yml`）在 Windows 上跑同样三套测试，并校验 `renderer/bundle.js` 与源码同步。
+
+## 🔧 维护与发布
+
+- **改了渲染层源码**（`renderer/mascot.js` / `dsi.js` / `island.js`）后，务必运行
+  `npm run build:renderer` 重新生成 `renderer/bundle.js` 与 `index-bundle.html`
+  （Electron 的 file:// 页面不能用 ES module，浮层和桌面版加载的是打包版）。
+- **本地生效**：本项目是 `link:` 安装，改完代码重启 DSH 即加载新版本。
+- **发布到 npm**（让所有人可用 `dsh plugin add myisland`）：
+  ```powershell
+  npm pack            # 先检查打包文件清单
+  npm publish
+  ```
+- **从 GitHub 安装**（仓库公开后）：
+  ```powershell
+  dsh plugin --profile desktop add github:<你的用户名>/myisland
+  ```
+- 发布前检查：`npm test` 全绿、`npm run build:renderer` 已执行、版本号已更新（`package.json` 的 `version`）。
+
 
 ## 🏗️ 架构
 

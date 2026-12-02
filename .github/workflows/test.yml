@@ -1,0 +1,29 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # --ignore-scripts 跳过 Electron 二进制下载（测试不需要，能省 ~100MB 和数分钟）
+      - run: npm ci --ignore-scripts
+      - name: 三套测试（演示模式 / 宿主插件 / 浮层渲染）
+        run: npm test
+      - name: 校验渲染层打包文件已更新
+        shell: pwsh
+        run: |
+          node tools/build-renderer.cjs
+          $fresh = (Get-Content renderer/bundle.js -Raw) -replace "`r`n", "`n"
+          $committed = (git show HEAD:renderer/bundle.js)
+          if ($fresh.TrimEnd() -ne ($committed -join "`n").TrimEnd()) {
+            Write-Host "renderer/bundle.js 与源码不同步，请运行 node tools/build-renderer.cjs 后重新提交"
+            exit 1
+          }
