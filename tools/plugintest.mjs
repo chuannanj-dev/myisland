@@ -211,6 +211,31 @@ sig.fire()
 const v5 = await p5
 check('signal 中止 → cancelled', v5 === 'cancelled')
 
+console.log('== 第三方气泡（pushBubble）==')
+const svc = root.services.myisland
+let outside = null
+const handle = svc.pushBubble(
+  { title: '第三方消息', body: '来自另一个插件', source: 'demo-plugin', buttons: [{ id: 'ok', label: '知道了', style: 'primary' }, { id: 'no', label: '忽略' }] },
+  { onAnswer: (p) => { outside = p } },
+)
+await sleep(150)
+st = readState()
+const cp = st.pending[0]
+check('自定义气泡已入状态文件', !!cp && cp.kind === 'custom' && cp.buttons.length === 2 && handle.id === cp.id)
+const token3 = JSON.parse(fs.readFileSync(FOREGROUND_FILE, 'utf8')).token
+writeAnswers([{ seq: Date.now() + 300000, id: cp.id, action: 'ok', token: 'bad' }])
+await sleep(1100)
+check('自定义气泡错误 token 拒绝', outside === null)
+writeAnswers([{ seq: Date.now() + 400000, id: cp.id, action: 'ok', token: token3 }])
+await sleep(1100)
+check('自定义气泡回传 onAnswer', !!outside && outside.action === 'ok')
+st = readState()
+check('自定义气泡关闭', st.pending.length === 0)
+let timedOut = null
+svc.pushBubble({ title: '超时气泡', ttl: 1200 }, { onAnswer: (p) => { timedOut = p } })
+await sleep(1800)
+check('自定义气泡超时回调', !!timedOut && timedOut.action === 'timeout')
+
 console.log('== session/disposed ==')
 root.emit('session/event', S1, ev('turn/start', { turn: 2 }))
 await sleep(120)

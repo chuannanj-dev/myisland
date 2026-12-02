@@ -20,6 +20,10 @@ const KIND_META = {
   ask: { icon: '💬', label: '等待回答', sub: (it) => it.detail || '等待你的回答' },
   done: { icon: '✅', label: '完成', sub: (it) => it.title || '' },
   failed: { icon: '❌', label: '失败', sub: (it) => it.detail || '出错' },
+  'pending-approval': { icon: '🛡️', label: '等待授权', sub: (it) => it.toolName || '需要授权' },
+  'pending-ask': { icon: '💬', label: '等待回答', sub: (it) => (it.questions && it.questions.length ? `${it.questions.length} 个问题` : '等待你的回答') },
+  'pending-custom': { icon: '🔌', label: '插件消息', sub: (it) => it.title || it.body || '来自插件' },
+  custom: { icon: '🔌', label: '插件消息', sub: (it) => it.title || it.body || '' },
 }
 
 export class Dsi {
@@ -63,7 +67,10 @@ export class Dsi {
   get top() {
     if (this.pending.length) {
       const p = this.pending[0]
-      return { kind: p.kind === 'approval' ? 'pending-approval' : 'pending-ask', item: p, view: p }
+      const kind = p.kind === 'approval' ? 'pending-approval'
+        : p.kind === 'ask' ? 'pending-ask'
+          : 'pending-custom'
+      return { kind, item: p, view: p }
     }
     if (this.items.length) {
       const it = this.items[0]
@@ -122,7 +129,36 @@ export class Dsi {
     const p = this.pending[0]
     b.style.display = 'block'
     if (p.kind === 'approval') this._renderApprovalBubble(b, p)
-    else this._renderAskBubble(b, p)
+    else if (p.kind === 'ask') this._renderAskBubble(b, p)
+    else this._renderCustomBubble(b, p)
+  }
+
+  // 第三方插件气泡：标题 + 正文 + 自定义按钮，点击回传 { id, action }
+  _renderCustomBubble(b, p) {
+    b.innerHTML = ''
+    const card = document.createElement('div')
+    card.className = 'bubble-card b-custom'
+    const buttons = Array.isArray(p.buttons) ? p.buttons : []
+    const btns = buttons.map((x) => {
+      const cls = x.style === 'primary' ? 'primary' : x.style === 'danger' ? 'danger' : ''
+      return `<button class="btn ${cls}" data-act="${this._esc(x.id)}">${this._esc(x.label)}</button>`
+    }).join('')
+    card.innerHTML = `
+      <div class="b-head"><span class="b-ico">🔌</span><div class="b-titles">
+        <div class="b-title">${this._esc(p.title || '插件消息')}</div>
+        <div class="b-tool">${this._esc(p.source || 'plugin')}</div>
+      </div></div>
+      ${p.body ? `<div class="b-reason">${this._esc(p.body)}</div>` : ''}
+      <div class="b-actions">${btns || '<button class="btn subtle" data-act="__dismiss">关闭</button>'}</div>`
+    card.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const api = window.islandOverlay
+        if (!api) return
+        const act = btn.dataset.act
+        api.answer({ id: p.id, action: act === '__dismiss' ? 'closed' : act })
+      })
+    })
+    b.appendChild(card)
   }
 
   _renderApprovalBubble(b, p) {

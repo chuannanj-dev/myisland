@@ -100,6 +100,7 @@ const DIMS = {
   'dsh-pending-approval': { w: 300, h: 52 },
   'dsh-approval': { w: 280, h: 52 },
   'dsh-pending-ask': { w: 280, h: 52 },
+  'dsh-pending-custom': { w: 300, h: 52 },
   'dsh-ask': { w: 280, h: 52 },
   'dsh-done': { w: 240, h: 48 },
   'dsh-failed': { w: 300, h: 52 },
@@ -164,7 +165,9 @@ function dshMoodFor(top) {
     case 'pending-approval':
     case 'approval':
     case 'pending-ask':
-    case 'ask': return 'question'
+    case 'ask':
+    case 'pending-custom':
+    case 'custom': return 'question'
     case 'thinking':
     case 'tool': return 'focus'
     default: return null

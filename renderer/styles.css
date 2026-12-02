@@ -473,6 +473,7 @@ body.light .tg-row { border-bottom-color: rgba(0,0,0,.06); }
 }
 .b-approval { border-color: rgba(255,180,84,.45); }
 .b-ask { border-color: rgba(255,209,102,.45); }
+.b-custom { border-color: rgba(122,184,255,.45); }
 .b-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
 .b-ico { font-size: 22px; }
 .b-titles { min-width: 0; }

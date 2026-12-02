@@ -134,6 +134,16 @@ const ITEM = (state, extra = {}) => ({ id: 's1', title: '我的测试会话', st
   $('btnActivate').dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
   check('打开 DSH 按钮', ovl.activateCount === 1)
 
+  console.log('== 插件自定义气泡 ==')
+  ovl.answers.length = 0
+  fire([], [{ id: 'cx1', kind: 'custom', title: '插件消息', body: '来自第三方插件', source: 'demo-plugin', buttons: [{ id: 'ok', label: '好' }, { id: 'later', label: '稍后' }] }])
+  await sleep(300)
+  check('自定义气泡标题', b.querySelector('.b-title').textContent === '插件消息')
+  check('自定义气泡正文', b.textContent.includes('来自第三方插件'))
+  const okBtn = [...b.querySelectorAll('button')].find((x) => x.textContent === '好')
+  okBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
+  check('自定义气泡回传动作', ovl.answers.some((a) => a.id === 'cx1' && a.action === 'ok'))
+
   console.log('== 状态清空回退 ==')
   fire([], [])
   await sleep(3900) // 等通知横幅 3.5s 超时复原
