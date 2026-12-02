@@ -1,0 +1,55 @@
+{
+  "name": "myisland",
+  "productName": "MyIsland 灵动岛",
+  "version": "0.2.0",
+  "description": "DSH 桌面灵动岛插件：置顶胶囊实时显示会话思考/工具/审批/完成状态，可在胶囊上直接批准审批、回答问题；附带团子宠物、番茄钟与媒体卡片。Windows 桌面版 + DSH 宿主插件一体。",
+  "main": "main.cjs",
+  "type": "module",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "files": [
+    "lib",
+    "overlay",
+    "renderer",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "main.cjs",
+    "preload.cjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dynamic-island",
+    "desktop",
+    "windows"
+  ],
+  "os": ["win32"],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "build:renderer": "node tools/build-renderer.cjs",
+    "start": "node tools/build-renderer.cjs && node tools/launch.cjs",
+    "smoke": "node tools/build-renderer.cjs && node tools/launch.cjs --smoke",
+    "shot": "node tools/build-renderer.cjs && node tools/launch.cjs --shot",
+    "test": "node tools/domtest.cjs && node tools/plugintest.mjs && node tools/dsitest.mjs",
+    "test:dom": "node tools/domtest.cjs",
+    "test:plugin": "node tools/plugintest.mjs",
+    "test:dsi": "node tools/dsitest.mjs",
+    "web": "node tools/serve.cjs"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "jsdom": "^27.0.0"
+  }
+}

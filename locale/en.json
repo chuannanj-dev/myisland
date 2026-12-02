@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MyIsland dynamic island",
+    "description": "A top-mounted dynamic island for DeepSeek Harness on Windows: the pill shows each session's live state (thinking, tool, approval, done, failed), approvals and questions can be answered right on the island, and a cat-eared mascot, pomodoro timer and media card come along. Host plugin plus an always-on-top overlay window that reuses the DSH Electron runtime."
+  }
+}

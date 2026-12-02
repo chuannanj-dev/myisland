@@ -1,0 +1,4 @@
+# MyIsland 以插入方式挂到根上下文（宿主插件，无 Client 侧）
+- insert:
+    - id: myisland
+      name: myisland

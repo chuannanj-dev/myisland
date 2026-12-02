@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MyIsland 灵动岛",
+    "description": "DeepSeek Harness 的 Windows 顶部灵动岛：胶囊实时显示各会话的思考 / 工具 / 审批 / 完成 / 失败状态，审批与提问可以直接在胶囊上作答；附猫耳团子宠物、番茄钟与媒体卡片。宿主插件 + 复用 DSH Electron 运行时的置顶悬浮窗，DSH 不在前台也可见。"
+  }
+}

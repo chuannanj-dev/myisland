@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MyIsland 灵动岛</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 浏览器演示模式的桌面背景 -->
+  <div class="desk" id="desk">
+    <div class="desk-icons">
+      <div class="desk-icon">🖥️<span>此电脑</span></div>
+      <div class="desk-icon">🗑️<span>回收站</span></div>
+      <div class="desk-icon">📁<span>我的文档</span></div>
+    </div>
+    <div class="desk-taskbar"></div>
+    <div class="desk-hint">MyIsland 演示模式 · 在 Electron 中这是你的真实桌面</div>
+  </div>
+
+  <!-- 舞台：整个透明窗口 -->
+  <div class="stage" id="stage">
+    <div class="island-wrap" id="islandWrap">
+      <!-- 胶囊本体 -->
+      <div class="pill" id="pill">
+        <div class="view view-idle" id="viewIdle">
+          <div class="mascot-mini" id="pillMascot"></div>
+          <div class="idle-text">
+            <div class="idle-time" id="pillTime">--:--</div>
+            <div class="idle-date" id="pillDate">···</div>
+          </div>
+        </div>
+        <div class="view view-media" id="viewMedia">
+          <div class="mini-art" id="miniArt"><span id="miniArtEmoji">🌊</span></div>
+          <div class="mini-meta">
+            <div class="mini-title" id="miniTitle">海风与你</div>
+            <div class="mini-viz" id="miniViz"></div>
+          </div>
+        </div>
+        <div class="view view-timer" id="viewTimer">
+          <div class="mascot-mini" id="timerMascot"></div>
+          <div class="mini-ring" id="miniRing"></div>
+          <div class="timer-text" id="pillTimer">25:00</div>
+        </div>
+        <div class="view view-banner" id="viewBanner">
+          <span class="banner-emoji" id="bannerEmoji">💬</span>
+          <div class="banner-text">
+            <div class="banner-title" id="bannerTitle">新消息</div>
+            <div class="banner-body" id="bannerBody">你有一条新通知</div>
+          </div>
+        </div>
+        <div class="view view-dsh" id="viewDsh">
+          <div class="dsh-icon" id="dshIcon">🤔</div>
+          <div class="dsh-meta">
+            <div class="dsh-title" id="dshTitle">思考中</div>
+            <div class="dsh-sub" id="dshSub"></div>
+          </div>
+          <div class="dsh-dots" id="dshDots"><i></i><i></i><i></i></div>
+          <div class="dsh-badge-more" id="dshMore"></div>
+        </div>
+        <div class="camera" id="camera"></div>
+      </div>
+
+      <!-- 展开面板 -->
+      <div class="panel" id="panel">
+        <div class="panel-head">
+          <div class="tabs">
+            <button class="tab active" data-tab="home">首页</button>
+            <button class="tab" data-tab="sessions">会话</button>
+            <button class="tab" data-tab="media">媒体</button>
+            <button class="tab" data-tab="pomodoro">番茄钟</button>
+            <button class="tab" data-tab="notify">通知<span class="badge" id="notifyBadge">0</span></button>
+            <button class="tab" data-tab="toggles">开关</button>
+          </div>
+        </div>
+        <div class="sections" id="sections">
+
+          <section class="sec active" id="sec-home">
+            <div class="home-clock" id="homeClock">--:--</div>
+            <div class="home-date" id="homeDate">···</div>
+            <div class="home-mascot">
+              <div class="mascot-box" id="homeMascot"></div>
+              <div class="home-mood" id="homeMood">团子今天也很元气哦</div>
+            </div>
+            <div class="home-actions">
+              <button class="btn primary" id="btnStartPomo">🍅 开始专注</button>
+              <button class="btn" id="btnTestNotify">💬 模拟通知</button>
+            </div>
+          </section>
+
+          <section class="sec" id="sec-sessions">
+            <div class="sess-list" id="sessList"></div>
+            <div class="sess-empty" id="sessEmpty">暂无会话活动 · 会话运行时这里会实时显示状态</div>
+            <button class="btn" id="btnActivate" style="margin-top:12px;width:100%">🖥️ 打开 DSH 窗口</button>
+          </section>
+
+          <section class="sec" id="sec-media">
+            <div class="media-top">
+              <div class="media-art" id="mediaArt"><span class="art-emoji" id="artEmoji">🌊</span></div>
+              <div class="media-info">
+                <div class="media-title" id="mediaTitle">海风与你</div>
+                <div class="media-artist" id="mediaArtist">岛民乐队</div>
+                <div class="media-lyric" id="mediaLyric">♪ 歌词同步（演示）</div>
+              </div>
+            </div>
+            <div class="viz" id="viz"></div>
+            <div class="progress" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-times">
+              <span id="tCur">0:00</span><span id="tDur">3:45</span>
+            </div>
+            <div class="controls">
+              <button class="ctrl" id="btnPrev" title="上一首">⏮</button>
+              <button class="ctrl main" id="btnPlay" title="播放/暂停">⏸</button>
+              <button class="ctrl" id="btnNext" title="下一首">⏭</button>
+              <div class="vol">
+                <span class="vol-icon" id="volIcon">🔊</span>
+                <input type="range" id="volSlider" min="0" max="100" value="70" />
+              </div>
+            </div>
+            <div class="tracklist" id="trackList"></div>
+          </section>
+
+          <section class="sec" id="sec-pomodoro">
+            <div class="pomo-top">
+              <div class="mascot-box small" id="pomoMascot"></div>
+              <div class="pomo-ring">
+                <svg viewBox="0 0 120 120">
+                  <circle class="ring-bg" cx="60" cy="60" r="52" />
+                  <circle class="ring-fg" id="pomoRing" cx="60" cy="60" r="52" />
+                </svg>
+                <div class="pomo-time" id="pomoTime">25:00</div>
+                <div class="pomo-mode" id="pomoMode">专注</div>
+              </div>
+            </div>
+            <div class="pomo-controls">
+              <button class="btn primary" id="pomoStart">开始</button>
+              <button class="btn" id="pomoReset">重置</button>
+            </div>
+            <div class="pomo-presets">
+              <button class="chip" data-work="1500" data-break="300">25 / 5</button>
+              <button class="chip" data-work="2700" data-break="600">45 / 10</button>
+              <button class="chip demo" data-work="15" data-break="8">15 秒演示</button>
+            </div>
+          </section>
+
+          <section class="sec" id="sec-notify">
+            <div class="notify-list" id="notifyList"></div>
+            <div class="notify-empty" id="notifyEmpty">暂无通知 · 用「模拟通知」试试看</div>
+            <button class="btn" id="notifyClear">清空全部</button>
+          </section>
+
+          <section class="sec" id="sec-toggles">
+            <div class="tg-row"><span class="tg-label">玻璃质感</span><label class="switch"><input type="checkbox" id="tgGlass" checked /><i></i></label></div>
+            <div class="tg-row"><span class="tg-label">深色模式</span><label class="switch"><input type="checkbox" id="tgDark" checked /><i></i></label></div>
+            <div class="tg-row"><span class="tg-label">胶囊贴顶</span><label class="switch"><input type="checkbox" id="tgDock" checked /><i></i></label></div>
+            <div class="tg-actions">
+              <button class="btn" id="btnActivate2">🖥️ 打开 DSH 窗口</button>
+              <button class="btn" id="btnResetPos">📍 重置位置（顶部居中）</button>
+              <button class="btn" id="btnHide">🙈 隐藏灵动岛</button>
+              <button class="btn danger" id="btnQuit">⏻ 退出</button>
+            </div>
+            <div class="tg-note">提示：滚动胶囊调节音量 · 拖动胶囊可移动位置 · Esc 收起面板 · 会话运行时胶囊实时显示 DSH 状态</div>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- 审批 / 提问气泡（宿主推送） -->
+      <div class="bubble" id="bubble"></div>
+    </div>
+
+    <!-- 悬浮 HUD（音量等） -->
+    <div class="hud" id="hud"><div class="hud-text" id="hudText"></div><div class="hud-bar" id="hudBar"></div></div>
+  </div>
+
+  <!-- 撒花粒子 -->
+  <div class="confetti" id="confetti"></div>
+
+  <script src="bundle.js"></script>
+</body>
+</html>

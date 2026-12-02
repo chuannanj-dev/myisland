@@ -1,0 +1,19 @@
+node_modules/
+.npm-cache/
+.electron-cache/
+.chrome-data/
+.edge-data*/
+.test-dsh*/
+npm-install.log
+npm-install2.log
+screenshot.png
+smoke*.log
+probe.js
+probe.mjs
+probe-plugin.mjs
+test-main.js
+*.log
+.DS_Store
+
+# 参考项目源码（第三方仓库克隆，仅本地研究用，不随本项目发布）
+refs/
