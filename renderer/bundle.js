@@ -400,6 +400,13 @@ class Dsi {
       sessList: $('sessList'),
       sessEmpty: $('sessEmpty'),
       activity: $('sessActivity'),
+      homeSys: $('homeSys'),
+      sysCpu: $('sysCpu'),
+      sysCpuVal: $('sysCpuVal'),
+      sysMem: $('sysMem'),
+      sysMemVal: $('sysMemVal'),
+      sysDisk: $('sysDisk'),
+      sysDiskVal: $('sysDiskVal'),
       pill: $('pill'),
     }
   }
@@ -413,6 +420,24 @@ class Dsi {
     this._renderPill()
     this._renderBubble()
     this._renderSessions()
+    this._renderSystem()
+  }
+
+  // 系统监控卡片（首页）：CPU / 内存 / 磁盘
+  _renderSystem() {
+    const s = this.modules && this.modules.system
+    const box = this.els.homeSys
+    if (!box) return
+    if (!s) { box.classList.remove('show'); return }
+    box.classList.add('show')
+    const setBar = (bar, val, pct, text) => {
+      const p = Math.max(0, Math.min(100, Number(pct) || 0))
+      if (bar) bar.style.width = p + '%'
+      if (val) val.textContent = text
+    }
+    setBar(this.els.sysCpu, this.els.sysCpuVal, s.cpu, (s.cpu || 0) + '%')
+    setBar(this.els.sysMem, this.els.sysMemVal, s.memPct, `${s.memUsed || 0}M / ${s.memTotal || 0}M`)
+    setBar(this.els.sysDisk, this.els.sysDiskVal, s.diskPct, (s.diskPct || 0) + '%')
   }
 
   _rank(it) {

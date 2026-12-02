@@ -187,6 +187,15 @@ const ITEM = (state, extra = {}) => ({ id: 's1', title: '我的测试会话', st
   check('动态行渲染', actRows.length === 3)
   check('动态内容', actText.includes('子代理运行中') && actText.includes('审计') && actText.includes('目标A'))
 
+  console.log('== 系统监控卡片 ==')
+  ovl.stateCb({
+    items: [], pending: [], foreground: false,
+    cfg: { ui: {}, states: {}, bubble: {}, features: {} },
+    modules: { system: { cpu: 42, memPct: 60, memUsed: 8000, memTotal: 16000, diskPct: 30, uptimeMin: 100 } },
+  })
+  await sleep(200)
+  check('系统卡片显示', $('homeSys').classList.contains('show') && $('sysCpu').style.width === '42%' && $('sysMemVal').textContent.includes('8000M') && $('sysDisk').style.width === '30%')
+
   console.log('== 状态清空回退 ==')
   fire([], [])
   await sleep(3900) // 等通知横幅 3.5s 超时复原

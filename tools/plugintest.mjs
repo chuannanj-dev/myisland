@@ -288,6 +288,13 @@ await sleep(120)
 st = readState()
 check('目标清空', st.modules.goals.list.length === 0)
 
+console.log('== 系统监控模块 ==')
+st = readState()
+const sysm = st.modules.system || {}
+check('系统模块存在', !!st.modules.system)
+check('CPU/内存数值有效', Number.isFinite(sysm.cpu) && sysm.cpu >= 0 && sysm.cpu <= 100 && sysm.memTotal > 0 && sysm.memPct >= 0 && sysm.memPct <= 100)
+check('磁盘占用有效', Number.isFinite(sysm.diskPct) && sysm.diskPct >= 0 && sysm.diskPct <= 100)
+
 console.log('== session/disposed ==')
 root.emit('session/event', S1, ev('turn/start', { turn: 2 }))
 await sleep(120)
