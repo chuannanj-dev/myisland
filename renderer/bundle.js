@@ -399,6 +399,7 @@ class Dsi {
       bubble: $('bubble'),
       sessList: $('sessList'),
       sessEmpty: $('sessEmpty'),
+      activity: $('sessActivity'),
       pill: $('pill'),
     }
   }
@@ -407,6 +408,7 @@ class Dsi {
     if (!payload) return
     this.items = (Array.isArray(payload.items) ? payload.items : []).slice().sort((a, b) => this._rank(b) - this._rank(a))
     this.pending = Array.isArray(payload.pending) ? payload.pending : []
+    this.modules = (payload && payload.modules) || {}
     this._edges()
     this._renderPill()
     this._renderBubble()
@@ -619,26 +621,56 @@ class Dsi {
     list.innerHTML = ''
     const has = this.items.length > 0 || this.pending.length > 0
     this.els.sessEmpty.style.display = has ? 'none' : 'block'
-    if (!has) return
-    // 气泡项置顶显示
-    for (const p of this.pending) {
-      const row = this._sessRow({
-        state: p.kind === 'approval' ? 'approval' : 'ask',
-        title: p.kind === 'approval' ? (p.toolName || '审批') : '提问',
-        detail: p.kind === 'approval' ? '待你在胶囊上决定' : '待你在胶囊上作答',
-        since: Date.now(),
-      })
-      row.classList.add('is-pending')
-      list.appendChild(row)
+    if (has) {
+      // 气泡项置顶显示
+      for (const p of this.pending) {
+        const row = this._sessRow({
+          state: p.kind === 'approval' ? 'approval' : p.kind === 'ask' ? 'ask' : 'pending-custom',
+          title: p.kind === 'approval' ? (p.toolName || '审批') : p.kind === 'ask' ? '提问' : (p.title || '插件消息'),
+          detail: p.kind === 'approval' ? '待你在胶囊上决定' : p.kind === 'ask' ? '待你在胶囊上作答' : '插件消息',
+          since: Date.now(),
+        })
+        row.classList.add('is-pending')
+        list.appendChild(row)
+      }
+      for (const it of this.items) {
+        list.appendChild(this._sessRow({
+          state: it.state,
+          title: it.title || '(未命名会话)',
+          detail: it.detail || '',
+          since: it.since,
+        }))
+      }
     }
-    for (const it of this.items) {
-      list.appendChild(this._sessRow({
-        state: it.state,
-        title: it.title || '(未命名会话)',
-        detail: it.detail || '',
-        since: it.since,
-      }))
+    this._renderActivity()
+  }
+
+  // 活动：子代理 / 工作流 / 目标（来自宿主 modules）
+  _renderActivity() {
+    const box = this.els.activity
+    if (!box) return
+    const mods = this.modules || {}
+    const subs = (mods.subagents && Array.isArray(mods.subagents.running)) ? mods.subagents.running : []
+    const wfs = (mods.workflows && Array.isArray(mods.workflows.running)) ? mods.workflows.running : []
+    const goals = (mods.goals && Array.isArray(mods.goals.list)) ? mods.goals.list : []
+    box.innerHTML = ''
+    if (!subs.length && !wfs.length && !goals.length) return
+    const head = document.createElement('div')
+    head.className = 'act-head'
+    head.textContent = '动态'
+    box.appendChild(head)
+    const addRow = (icon, title, sub) => {
+      const row = document.createElement('div')
+      row.className = 'act-row'
+      row.innerHTML = `<span class="act-ico">${icon}</span><div class="act-meta">
+        <div class="act-title">${this._esc(title)}</div>
+        <div class="act-sub">${this._esc(sub)}</div></div>`
+      row.addEventListener('click', () => { window.islandOverlay && window.islandOverlay.activate() })
+      box.appendChild(row)
     }
+    for (const s of subs) addRow('🤖', '子代理运行中', `${s.provider || 'agent'} · ${this._elapsed(s.startedAt)}`)
+    for (const w of wfs) addRow('🔁', w.name || 'workflow', `${w.phase || w.log || '运行中'} · ${this._elapsed(w.startedAt)}`)
+    for (const g of goals) addRow('🎯', `目标 · ${g.phase || ''}`, `${g.objective || ''}（${g.rounds || 0} 轮）`)
   }
 
   _sessRow({ state, title, detail, since }) {

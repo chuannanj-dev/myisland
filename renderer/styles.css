@@ -529,6 +529,21 @@ body.light .ext-kv-row { border-bottom-color: rgba(0,0,0,.06); }
 
 /* ---------- 会话列表 ---------- */
 .sess-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+
+/* ---------- 动态（子代理/工作流/目标） ---------- */
+.sess-activity { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
+.act-head { font-size: 11px; color: var(--ink-dim); padding: 4px 2px 0; letter-spacing: .5px; }
+.act-row {
+  display: flex; gap: 10px; align-items: center; padding: 8px 10px;
+  border-radius: 12px; background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.06); cursor: pointer;
+  transition: background .15s;
+}
+.act-row:hover { background: rgba(255,255,255,.09); }
+.act-ico { font-size: 15px; flex: 0 0 auto; }
+.act-meta { min-width: 0; flex: 1; }
+.act-title { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.act-sub { font-size: 10.5px; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sess-empty { text-align: center; color: var(--ink-dim); font-size: 12px; padding: 34px 0; }
 .sess-row {
   display: flex; gap: 10px; align-items: center; padding: 10px 12px;

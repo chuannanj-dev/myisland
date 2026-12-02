@@ -171,6 +171,22 @@ const ITEM = (state, extra = {}) => ({ id: 's1', title: '我的测试会话', st
   pingBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
   check('页签按钮回传', ovl.answers.some((a) => a.id === 'tab:demo' && a.action === 'ping'))
 
+  console.log('== 动态模块 ==')
+  ovl.stateCb({
+    items: [], pending: [], foreground: false,
+    cfg: { ui: {}, states: {}, bubble: {}, features: {} },
+    modules: {
+      subagents: { running: [{ id: 'sub1', provider: 'in-process', startedAt: Date.now() }] },
+      workflows: { running: [{ id: 'wf1', name: '审计', phase: '阶段一', startedAt: Date.now() }] },
+      goals: { list: [{ sessionId: 's1', objective: '目标A', phase: 'active', rounds: 2 }] },
+    },
+  })
+  await sleep(300)
+  const actRows = window.document.querySelectorAll('#sessActivity .act-row')
+  const actText = window.document.getElementById('sessActivity').textContent
+  check('动态行渲染', actRows.length === 3)
+  check('动态内容', actText.includes('子代理运行中') && actText.includes('审计') && actText.includes('目标A'))
+
   console.log('== 状态清空回退 ==')
   fire([], [])
   await sleep(3900) // 等通知横幅 3.5s 超时复原
