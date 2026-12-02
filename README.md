@@ -32,6 +32,9 @@
 # 链接安装（指向本项目文件夹，改代码即生效）
 & "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add link:D:\Project\myisland
 
+# 或从 GitHub 安装（仓库公开后）
+dsh plugin --profile desktop add github:chuannanj-dev/myisland
+
 # 或从 npm（发布后）
 dsh plugin --profile desktop add myisland
 ```
