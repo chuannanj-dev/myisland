@@ -21,9 +21,9 @@ jobs:
         shell: pwsh
         run: |
           node tools/build-renderer.cjs
-          $fresh = (Get-Content renderer/bundle.js -Raw) -replace "`r`n", "`n"
-          $committed = (git show HEAD:renderer/bundle.js)
-          if ($fresh.TrimEnd() -ne ($committed -join "`n").TrimEnd()) {
+          git diff --quiet -- renderer/bundle.js renderer/index-bundle.html
+          if ($LASTEXITCODE -ne 0) {
             Write-Host "renderer/bundle.js 与源码不同步，请运行 node tools/build-renderer.cjs 后重新提交"
+            git diff --stat -- renderer/bundle.js renderer/index-bundle.html
             exit 1
           }
