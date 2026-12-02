@@ -1,7 +1,7 @@
 {
   "name": "myisland",
   "productName": "MyIsland 灵动岛",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "DSH 桌面灵动岛插件：置顶胶囊实时显示会话思考/工具/审批/完成状态，可在胶囊上直接批准审批、回答问题；附带团子宠物、番茄钟与媒体卡片。Windows 桌面版 + DSH 宿主插件一体。",
   "main": "main.cjs",
   "type": "module",

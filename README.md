@@ -23,8 +23,51 @@
 | 🍅 番茄钟 | 25/5 轮转、胶囊倒计时圆环、最后 5 分钟团子冒汗、完成撒花 + 提示音 |
 | 🎵 媒体卡片 | 3 首原创演示曲、渐变封面、频谱可视化、同步歌词、进度拖拽 |
 | 💬 通知 | 模拟通知横幅 3.5 秒 + 通知中心；DSH 完成/失败/审批也会进入通知 |
+| 🤖 活动模块 | 会话页「动态」区：运行中的**子代理**、**工作流**（阶段/日志尾行）、**目标**进度 |
+| 📊 系统监控 | 面板首页 CPU / 内存 / 磁盘占用卡片（2 秒采样） |
 | ⚙️ 可配置 | 位置（顶部居中 / 右上 / 拖拽记忆）、缩放、显示时机、各状态开关、气泡开关、全屏自动隐藏（插件页设置卡片） |
-| 🧩 扩展点 | 其他插件 `inject: ['myisland']` 可注册功能模块与自定义气泡（`registerModule` / `pushBubble`） |
+| 🧩 扩展点 | 其他插件 `inject: ['myisland']` 可注册功能模块、面板页签与自定义气泡（见下方 API） |
+
+## 🧩 插件扩展 API
+
+其他 DSH 插件声明 `inject: ['myisland']` 即可接入灵动岛（显示 + 轻交互）：
+
+```js
+export const inject = ['myisland']
+export function apply(ctx) {
+  const island = ctx.myisland
+
+  // 1) 面板页签：JSON 规格渲染，按钮/列表项的动作回传 onAction
+  const tab = island.registerTab(
+    {
+      id: 'demo', title: '演示', icon: '🧪', order: 50,
+      blocks: [
+        { type: 'text', text: '来自插件的面板页签' },
+        { type: 'kv', rows: [{ k: '版本', v: '1.0.0' }] },
+        { type: 'progress', label: '用量', value: 42, hint: '42%' },
+        { type: 'buttons', items: [{ id: 'refresh', label: '刷新', style: 'primary' }] },
+        { type: 'list', items: [{ icon: '📦', title: '项目 A', sub: '运行中', action: 'open:a' }] },
+      ],
+    },
+    {
+      refresh: () => [/* 每次状态推送前调用，返回最新 blocks */],
+      onAction: (action, entry) => { /* 'refresh' / 'open:a' ... */ },
+    },
+  )
+  tab.remove() // 卸载页签
+
+  // 2) 气泡：胶囊下方弹出插件自己的消息，按钮点击回传 onAnswer
+  island.pushBubble(
+    { title: '插件消息', body: '任务已完成', source: 'demo-plugin', buttons: [{ id: 'ok', label: '知道了', style: 'primary' }], ttl: 60000 },
+    { onAnswer: (p) => { /* { action: 'ok' | 'timeout' | 'closed' } */ } },
+  )
+
+  // 3) 数据模块：任意 JSON 写入状态文件 modules.<name>（浮层可消费）
+  island.registerModule('my-data', (out) => { out.hello = 'world'; return out })
+}
+```
+
+安全性：页签动作与气泡答复都走 `answers` 文件 + 宿主下发 token 校验，浮层 20 秒可见性心跳失效即不再拦截审批。
 
 ## 🚀 安装为 DSH 插件
 
@@ -52,11 +95,12 @@ npm run web          # 浏览器演示 http://127.0.0.1:4960/
 ## ✅ 测试
 
 ```powershell
-npm test             # 三套测试：演示模式 26 项 + 宿主插件 28 项 + 浮层渲染 27 项
+npm test             # 三套测试：演示模式 26 项 + 宿主插件 45 项 + 浮层渲染 36 项
 ```
 
 宿主插件测试用 mock cordis root 验证：事件→状态文件、终态 TTL、审批/提问气泡的
-token 防伪、错误 token 拒绝、超时转官方卡片、前台不拦截、signal 中止、dispose。
+token 防伪、错误 token 拒绝、超时转官方卡片、前台不拦截、signal 中止、第三方气泡回传、
+面板页签动作、子代理/工作流/目标模块、系统监控采样、dispose。
 CI（`.github/workflows/test.yml`）在 Windows 上跑同样三套测试，并校验 `renderer/bundle.js` 与源码同步。
 
 ## 🔧 维护与发布
@@ -102,9 +146,10 @@ DSH 主进程
 
 ```text
 myisland/
-├─ lib/                # 宿主插件：index.js（事件/气泡/浮层拉起）、state.js、config.js
+├─ lib/                # 宿主插件：index.js（事件/气泡/页签/浮层拉起）、state.js、config.js
 ├─ overlay/            # 浮层 Electron 应用：main.js、preload.js、watch/activate.ps1
-├─ renderer/           # 共享渲染层：island.js（状态机+弹簧）、dsi.js（DSH 适配）、mascot.js（团子）
+├─ renderer/           # 共享渲染层：island.js（状态机+弹簧）、dsi.js（DSH 适配）、
+│  │                   #   tabs.js（插件页签渲染）、mascot.js（团子）
 │  ├─ bundle.js        # 经典脚本打包版（file:// 下 ES module 受 CORS 限制，Electron 用它）
 │  └─ index-bundle.html
 ├─ main.cjs/preload.cjs# 独立桌面版 Electron 入口
