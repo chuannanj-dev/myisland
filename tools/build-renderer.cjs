@@ -11,9 +11,10 @@ const dsi = fs.readFileSync(path.join(R, 'dsi.js'), 'utf8')
   .replace(/^export\s+/m, '')
   .replace(/^const \$ =[^\n]*\n/m, '') // island.js 已声明 $
 const island = fs.readFileSync(path.join(R, 'island.js'), 'utf8').replace(/^import[^\n]*\n/gm, '')
+const tabs = fs.readFileSync(path.join(R, 'tabs.js'), 'utf8').replace(/^export\s+/m, '')
 
 const banner = '// MyIsland renderer bundle（自动生成，勿手改；重新生成：node tools/build-renderer.cjs）\n'
-fs.writeFileSync(path.join(R, 'bundle.js'), banner + mascot + '\n' + dsi + '\n' + island)
+fs.writeFileSync(path.join(R, 'bundle.js'), banner + mascot + '\n' + tabs + '\n' + dsi + '\n' + island)
 
 const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8')
 const bundled = html.replace(

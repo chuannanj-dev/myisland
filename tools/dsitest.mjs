@@ -11,6 +11,8 @@ const mascotSrc = fs.readFileSync(path.join(ROOT, 'renderer', 'mascot.js'), 'utf
 const dsiSrc = fs.readFileSync(path.join(ROOT, 'renderer', 'dsi.js'), 'utf8')
   .replace(/^export\s+/m, '')
   .replace(/^const \$ =[^\n]*\n/m, '') // island.js 已声明 $
+const tabsSrc = fs.readFileSync(path.join(ROOT, 'renderer', 'tabs.js'), 'utf8')
+  .replace(/^export\s+/m, '')
 const islandSrc = fs.readFileSync(path.join(ROOT, 'renderer', 'island.js'), 'utf8')
   .replace(/^import[^\n]*\n/gm, '')
 
@@ -46,7 +48,7 @@ const ovl = {
 }
 window.islandOverlay = ovl
 
-window.eval(mascotSrc + '\n' + dsiSrc + '\n' + islandSrc)
+window.eval(mascotSrc + '\n' + tabsSrc + '\n' + dsiSrc + '\n' + islandSrc)
 
 const $ = (id) => window.document.getElementById(id)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -143,6 +145,31 @@ const ITEM = (state, extra = {}) => ({ id: 's1', title: '我的测试会话', st
   const okBtn = [...b.querySelectorAll('button')].find((x) => x.textContent === '好')
   okBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
   check('自定义气泡回传动作', ovl.answers.some((a) => a.id === 'cx1' && a.action === 'ok'))
+
+  console.log('== 插件页签 ==')
+  ovl.answers.length = 0
+  const demoBlocks = [
+    { type: 'kv', rows: [{ k: '版本', v: '1.0' }] },
+    { type: 'progress', label: '用量', value: 42 },
+    { type: 'buttons', items: [{ id: 'ping', label: '发送' }] },
+  ]
+  fire([], [])
+  ovl.stateCb({
+    items: [], pending: [], foreground: false,
+    cfg: { ui: {}, states: {}, bubble: {}, features: {} },
+    modules: {},
+    tabs: [{ id: 'demo', title: '演示', icon: '🧪', order: 50, blocks: demoBlocks }],
+  })
+  await sleep(300)
+  const extTab = [...window.document.querySelectorAll('.tab')].find((t) => t.dataset.tab === 'ext_demo')
+  check('插件页签出现', !!extTab && extTab.textContent.includes('演示'))
+  extTab.dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
+  await sleep(200)
+  const extSec = window.document.getElementById('sec-ext_demo')
+  check('页签内容渲染', !!extSec && extSec.textContent.includes('版本') && !!extSec.querySelector('.ext-bar'))
+  const pingBtn = [...extSec.querySelectorAll('button')].find((x) => x.textContent === '发送')
+  pingBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
+  check('页签按钮回传', ovl.answers.some((a) => a.id === 'tab:demo' && a.action === 'ping'))
 
   console.log('== 状态清空回退 ==')
   fire([], [])

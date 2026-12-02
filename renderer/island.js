@@ -3,6 +3,7 @@
 // overlay = DSH 插件浮层 / desktop = 独立 Electron 桌面版 / demo = 浏览器演示）
 import { Mascot } from './mascot.js';
 import { Dsi } from './dsi.js';
+import { ExtTabs } from './tabs.js';
 
 const API = window.islandAPI || null;
 const OVL = window.islandOverlay || null;
@@ -157,6 +158,7 @@ function setMood(mood) {
 
 /* ================= DSH 状态适配 ================= */
 let dsi = null;
+let extTabs = null;
 function dshMoodFor(top) {
   if (!top) return null
   switch (top.kind) {
@@ -316,8 +318,13 @@ function switchTab(tab) {
   state.panelTab = tab;
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
   document.querySelectorAll('.sec').forEach((s) => s.classList.toggle('active', s.id === 'sec-' + tab));
+  if (extTabs && tab.startsWith('ext_')) extTabs.onShow(tab.slice(4));
 }
-document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+// 事件委托：静态页签与动态插件页签共用
+document.querySelector('.tabs').addEventListener('click', (e) => {
+  const t = e.target.closest('.tab');
+  if (t && t.dataset.tab) switchTab(t.dataset.tab);
+});
 
 /* 胶囊点击 / 拖动 */
 els.pill.addEventListener('mousedown', (e) => {
@@ -797,6 +804,9 @@ function boot() {
     onAttention: () => { if (!state.pomo.running) beep(); },
   });
 
+  // 插件面板页签（宿主下发 JSON 规格）
+  extTabs = new ExtTabs({ answer: (p) => { if (OVL) OVL.answer(p); } });
+
   // 视觉条
   els.viz.innerHTML = '';
   for (let i = 0; i < 26; i++) els.viz.appendChild(document.createElement('i'));
@@ -814,6 +824,7 @@ function boot() {
   if (isOverlay) {
     OVL.onState((payload) => {
       dsi.update(payload);
+      if (extTabs) extTabs.render(payload && payload.tabs ? payload.tabs : []);
       const top = dsi.top;
       if (top && top.kind === 'failed') {
         els.pill.classList.remove('shake');

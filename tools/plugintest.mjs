@@ -236,6 +236,29 @@ svc.pushBubble({ title: '超时气泡', ttl: 1200 }, { onAnswer: (p) => { timedO
 await sleep(1800)
 check('自定义气泡超时回调', !!timedOut && timedOut.action === 'timeout')
 
+console.log('== 插件面板页签 ==')
+const demoBlocks = [
+  { type: 'kv', rows: [{ k: '版本', v: '1.0' }] },
+  { type: 'progress', label: '用量', value: 42 },
+  { type: 'buttons', items: [{ id: 'ping', label: '发送' }] },
+]
+const tabActions = []
+const tabHandle = svc.registerTab(
+  { id: 'demo', title: '演示', icon: '🧪' },
+  { refresh: () => demoBlocks, onAction: (action) => tabActions.push(action) },
+)
+await sleep(150)
+st = readState()
+check('页签已入状态文件', Array.isArray(st.tabs) && st.tabs.some((t) => t.id === 'demo' && t.title === '演示' && t.blocks.length === 3))
+const token4 = JSON.parse(fs.readFileSync(FOREGROUND_FILE, 'utf8')).token
+writeAnswers([{ seq: Date.now() + 500000, id: 'tab:demo', action: 'ping', token: token4 }])
+await sleep(1100)
+check('页签动作回传 onAction', tabActions[0] === 'ping')
+tabHandle.remove()
+await sleep(150)
+st = readState()
+check('页签可移除', !(st.tabs || []).some((t) => t.id === 'demo'))
+
 console.log('== session/disposed ==')
 root.emit('session/event', S1, ev('turn/start', { turn: 2 }))
 await sleep(120)

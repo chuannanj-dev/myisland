@@ -14,7 +14,9 @@ const mascotSrc = fs.readFileSync(path.join(ROOT, 'renderer', 'mascot.js'), 'utf
   .replace(/export\s+/g, '');
 const dsiSrc = fs.readFileSync(path.join(ROOT, 'renderer', 'dsi.js'), 'utf8')
   .replace(/^export\s+/m, '')
-  .replace(/^const \$ =[^\n]*\n/m, '');
+  .replace(/^const \$ =[^\n]*\n/m, '')
+const tabsSrc = fs.readFileSync(path.join(ROOT, 'renderer', 'tabs.js'), 'utf8')
+  .replace(/^export\s+/m, '')
 const islandSrc = fs.readFileSync(path.join(ROOT, 'renderer', 'island.js'), 'utf8')
   .replace(/^import[^\n]*\n/gm, '');
 
@@ -33,8 +35,8 @@ const dom = new JSDOM(html, {
 const { window } = dom;
 window.onerror = (msg) => errors.push('window.onerror: ' + msg);
 
-// 注入脚本（先 mascot，再 dsi，后 island，同一作用域）
-window.eval(mascotSrc + '\n' + dsiSrc + '\n' + islandSrc);
+// 注入脚本（先 mascot、tabs、dsi，后 island，同一作用域）
+window.eval(mascotSrc + '\n' + tabsSrc + '\n' + dsiSrc + '\n' + islandSrc);
 
 const $ = (id) => window.document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
